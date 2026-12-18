@@ -1,19 +1,20 @@
 {
+  "version": 1,
   "hooks": {
     "sessionStart": [
       {
-        "command": "node ./scripts/dgate/session-start.js"
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/scripts/dgate/session-start.js\""
       }
     ],
     "beforeMCPExecution": [
       {
-        "command": "node ./scripts/dgate/before-mcp.js",
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/scripts/dgate/before-mcp.js\"",
         "failClosed": true
       }
     ],
     "afterMCPExecution": [
       {
-        "command": "node ./scripts/dgate/after-mcp.js"
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/scripts/dgate/after-mcp.js\""
       }
     ]
   }

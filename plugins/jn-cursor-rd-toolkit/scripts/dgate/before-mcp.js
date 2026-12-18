@@ -30,6 +30,15 @@ function ask(message) {
   });
 }
 
+function normalizeToolName(raw) {
+  let name = String(raw || "").trim();
+  const colon = name.lastIndexOf(":");
+  if (colon >= 0) {
+    name = name.slice(colon + 1);
+  }
+  return name;
+}
+
 async function main() {
   let input = {};
   try {
@@ -54,7 +63,7 @@ async function main() {
     return;
   }
 
-  const toolName = String(input.tool_name || "");
+  const toolName = normalizeToolName(input.tool_name);
   const toolInput = parseToolInput(input.tool_input);
 
   if (toolName === "exec_sql") {

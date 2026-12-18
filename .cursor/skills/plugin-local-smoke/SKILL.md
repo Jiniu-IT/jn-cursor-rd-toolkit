@@ -9,14 +9,21 @@ description: 在本仓修改 jn-cursor-rd-toolkit 插件后，复制到本机 lo
 
 ## 安装
 
-1. 复制插件目录：
+1. 按文件复制插件目录，包含隐藏目录 `.cursor-plugin`。
 
 ```powershell
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.cursor\plugins\local\jn-cursor-rd-toolkit" | Out-Null
-Copy-Item -Recurse -Force "D:\Projects\jn-cursor-rd-toolkit\plugins\jn-cursor-rd-toolkit\*" "$env:USERPROFILE\.cursor\plugins\local\jn-cursor-rd-toolkit\"
+$src = "D:\Projects\jn-cursor-rd-toolkit\plugins\jn-cursor-rd-toolkit"
+$dst = "$env:USERPROFILE\.cursor\plugins\local\jn-cursor-rd-toolkit"
+New-Item -ItemType Directory -Force -Path $dst | Out-Null
+Get-ChildItem -LiteralPath $src -Force -Recurse -File | ForEach-Object {
+  $rel = $_.FullName.Substring($src.Length).TrimStart('\')
+  $target = Join-Path $dst $rel
+  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+  Copy-Item -LiteralPath $_.FullName -Destination $target -Force
+}
 ```
 
-若仓库不在 `D:\Projects\jn-cursor-rd-toolkit`，把源路径换成当前仓库的 `plugins\jn-cursor-rd-toolkit`。
+若仓库不在 `D:\Projects\jn-cursor-rd-toolkit`，把 `$src` 换成当前仓库的 `plugins\jn-cursor-rd-toolkit`。
 
 2. 确认已允许本地插件导入。
 3. 执行 `Developer: Reload Window`。

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "dgate": {
+      "url": "https://dgate-mcp-cn-heyuan.aliyuncs.com/mcp/dgate",
+      "headers": {
+        "Authorization": "Bearer ${env:DGATE_MCP_AUTH}"
+      }
+    }
+  }
+}

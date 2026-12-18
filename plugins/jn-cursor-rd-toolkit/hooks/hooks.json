@@ -3,6 +3,20 @@
     "sessionStart": [
       {
         "command": "./scripts/session-start.ps1"
+      },
+      {
+        "command": "node ./scripts/dgate/session-start.js"
+      }
+    ],
+    "beforeMCPExecution": [
+      {
+        "command": "node ./scripts/dgate/before-mcp.js",
+        "failClosed": true
+      }
+    ],
+    "afterMCPExecution": [
+      {
+        "command": "node ./scripts/dgate/after-mcp.js"
       }
     ]
   }

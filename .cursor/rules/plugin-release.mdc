@@ -1,0 +1,26 @@
+---
+description: 本仓只迭代团队插件。改动走功能分支、本机冒烟、他人审查的 PR，合并后再进团队市场。
+alwaysApply: true
+---
+
+# 插件发版列车
+
+本仓只迭代 `plugins/jn-cursor-rd-toolkit` 和 `.cursor-plugin/marketplace.json`。产品线 Project 定位、Library 脚手架不在本仓发版。
+
+## 改动路径
+
+1. 从 `main` 拉功能分支。
+2. 只改插件交付物：`mcp.json`、skills、hooks、脚本、`plugin.json`，以及市场清单。
+3. 对成员可见的变更，同时递增 `plugins/jn-cursor-rd-toolkit/.cursor-plugin/plugin.json` 和 `.cursor-plugin/marketplace.json` 的 `version`。
+4. 按 `.cursor/skills/plugin-local-smoke/SKILL.md` 把插件复制到本机 local 目录并完成冒烟。
+5. 开 PR。另一人审查通过后才能合并。
+6. 合并到 `main` 后，由团队市场更新。成员重载后再用新版本。
+
+用户没有明确要求时，不要直接向 `main` 提交或推送。
+
+## 交付约束
+
+1. 插件只下发当前有效的 skills、hooks、MCP。
+2. Token、密码、本机密钥文件不进仓库、聊天、日志。
+3. 本域 hooks 只处理 `dgate` MCP。
+4. 本地试装复制插件目录。不要把仓库目录符号链接到 `%USERPROFILE%\.cursor\plugins\local`。

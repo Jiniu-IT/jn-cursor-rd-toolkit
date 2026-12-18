@@ -1,29 +1,26 @@
 # jn-cursor-rd-toolkit
 
-团队专用 Cursor / Grok Build 研发工具集合插件（Cursor Plugin），同时归口维护研发工作台（Project）定位、Library 脚手架与客户端插件边界文档。用于打包并分发通用 **rules**、**skills**、**hooks**。
-
-## 设计文档
-
-- [研发工作台定位](docs/project-positioning.md)：Grok Build `Project` 按产品线组织、外部平台分工、任务与顺序约定。
-- [插件与外部 MCP 协同边界](docs/plugin-and-mcp-boundary.md)：Project Library 脚手架、`jn-cursor-rd-toolkit` 插件与外部 `jiniu-rdops-mcp` 的职责边界。
+团队专用 Grok Build 插件。下发跨产品线通用的 skills、hooks，以及用户级 Agent 数据网关 MCP。
 
 ## 目录结构
 
 ```text
 jn-cursor-rd-toolkit/
-├── .cursor-plugin/marketplace.json       # 团队市场清单（仓库根，必填）
+├── .cursor-plugin/marketplace.json
+├── .cursor/rules/plugin-release.mdc
+├── .cursor/skills/plugin-local-smoke/SKILL.md
+├── docs/plugin-and-mcp-boundary.md
 ├── plugins/
 │   └── jn-cursor-rd-toolkit/
-│       ├── .cursor-plugin/plugin.json    # 插件清单（必填）
-│       ├── mcp.json                      # 河源 Agent 数据网关 MCP
-│       ├── rules/                        # 规则（.mdc）
-│       ├── skills/                       # 技能（每目录一份 SKILL.md）
-│       ├── hooks/hooks.json              # Hooks 声明
-│       └── scripts/                      # Hook 脚本与 dgate 本机配置
+│       ├── .cursor-plugin/plugin.json
+│       ├── mcp.json
+│       ├── skills/dgate-data-access/SKILL.md
+│       ├── hooks/hooks.json
+│       └── scripts/dgate/
 └── README.md
 ```
 
-团队市场从 GitHub 导入时，Cursor 读取仓库根的 `.cursor-plugin/marketplace.json`，再按 `metadata.pluginRoot` 与每条 `source` 定位插件目录。要再加插件时，在 `plugins/` 下新建目录并在 `plugins` 数组里补一条。
+团队市场从 GitHub 导入时，读取仓库根的 `.cursor-plugin/marketplace.json`，再按 `metadata.pluginRoot` 与每条 `source` 定位插件目录。
 
 ## Agent 数据网关
 
@@ -36,7 +33,7 @@ jn-cursor-rd-toolkit/
 3. 在配置窗口粘贴 Token 并回车。
 4. 重载 Grok Build，再让 Agent 调用 `acl_whoami` 核对身份。
 
-窗口没有弹出时，在插件目录执行：
+窗口没有弹出时，在插件安装目录执行：
 
 ```powershell
 node .\scripts\dgate\configure.js
@@ -46,24 +43,28 @@ macOS 使用同一条 `node` 命令。Token 只贴在配置窗口，不要发到
 
 本域 hooks 只处理 `dgate` MCP：`SELECT` 放行，DDL 拒绝。非生产 DML 直接执行，生产 DML 交给网关审批。其他 MCP、CLI 和普通工具不受影响。
 
+边界说明见 [插件与外部 MCP 协同边界](docs/plugin-and-mcp-boundary.md)。
+
 ## 本地试装
 
-1. 把 `plugins\jn-cursor-rd-toolkit` 复制或链接到 `%USERPROFILE%\.cursor\plugins\local\jn-cursor-rd-toolkit`
-2. 团队控制台确认已允许本地插件导入（Enterprise 默认可能关闭）
-3. 执行 `Developer: Reload Window`
-4. 打开侧边栏 **Customize**，确认能看到本插件的 rules / skills / hooks / MCP
-5. 未配置 Token 时调用 dgate 工具，确认被拒绝且回复中没有 Token
-6. 配置 Token 并重载后，调用 `acl_whoami`，确认返回当前成员身份
+1. 把 `plugins\jn-cursor-rd-toolkit` 复制到 `%USERPROFILE%\.cursor\plugins\local\jn-cursor-rd-toolkit`。不要用指向仓库目录的符号链接。
+2. 确认已允许本地插件导入。Enterprise 默认可能关闭。
+3. 执行 `Developer: Reload Window`。
+4. 打开侧边栏 **Customize**，确认能看到本插件的 skills、hooks 和 MCP。
+5. 未配置 Token 时调用 dgate 工具，确认被拒绝且回复中没有 Token。
+6. 配置 Token 并重载后，调用 `acl_whoami`，确认返回当前成员身份。
 
-## 填入现有内容
+完整冒烟步骤见 `.cursor/skills/plugin-local-smoke/SKILL.md`。
 
-| 本地已有 | 放到仓库 |
-|----------|----------|
-| `~/.cursor/rules` 或项目 `.cursor/rules` | `plugins/jn-cursor-rd-toolkit/rules/*.mdc` |
-| `~/.cursor/skills/<name>/` | `plugins/jn-cursor-rd-toolkit/skills/<name>/SKILL.md` |
-| 用户/项目 hooks | 合并进 `plugins/jn-cursor-rd-toolkit/hooks/hooks.json`，脚本放同级 `scripts/` |
+## 迭代与发版
 
-示例文件（`team-rd-conventions`、`team-rd-checklist`、`session-start.ps1`）仅作结构占位，可直接改名或替换。
+1. 从 `main` 拉功能分支。
+2. 修改插件后，复制到本机 local 目录并完成冒烟。
+3. 递增 `plugin.json` 与 `marketplace.json` 的版本号。
+4. 开 PR，另一人审查通过后合并。
+5. 团队市场从 `main` 更新后，成员重载窗口。
+
+本仓 agent 按 `.cursor/rules/plugin-release.mdc` 执行上述路径。
 
 ## 发布到团队市场
 
@@ -75,4 +76,4 @@ macOS 使用同一条 `node` 命令。Token 只贴在配置窗口，不要发到
 
 ## 版本
 
-见 `plugins/jn-cursor-rd-toolkit/.cursor-plugin/plugin.json` 中的 `version`。内容有实质变更时递增版本号，便于团队对照更新。
+当前版本见 `plugins/jn-cursor-rd-toolkit/.cursor-plugin/plugin.json` 与 `.cursor-plugin/marketplace.json`。对成员可见的变更同时递增这两处版本号。

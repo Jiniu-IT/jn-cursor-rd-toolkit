@@ -1,0 +1,36 @@
+---
+name: plugin-local-smoke
+description: 在本仓修改 jn-cursor-rd-toolkit 插件后，复制到本机 local 插件目录做安装与冒烟。在本地试装、发版前验证、检查 dgate MCP、hooks 或 Token 配置时使用。
+---
+
+# 插件本机冒烟
+
+合并前由改动作者执行。Grok Build 会跳过指向仓库外的符号链接，必须复制。
+
+## 安装
+
+1. 复制插件目录：
+
+```powershell
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.cursor\plugins\local\jn-cursor-rd-toolkit" | Out-Null
+Copy-Item -Recurse -Force "D:\Projects\jn-cursor-rd-toolkit\plugins\jn-cursor-rd-toolkit\*" "$env:USERPROFILE\.cursor\plugins\local\jn-cursor-rd-toolkit\"
+```
+
+若仓库不在 `D:\Projects\jn-cursor-rd-toolkit`，把源路径换成当前仓库的 `plugins\jn-cursor-rd-toolkit`。
+
+2. 确认已允许本地插件导入。
+3. 执行 `Developer: Reload Window`。
+4. 打开 **Customize**，确认能看到本插件的 skills、hooks 和 MCP `dgate`。
+
+仓库里的插件文件再次改过后，重新复制并重载。
+
+## 冒烟
+
+1. 本机没有 `%USERPROFILE%\.cursor\dgate\mcp.auth` 时，调用 `acl_whoami`。调用应被拒绝，回复中不能出现 Token。
+2. 配置窗口未弹出时，在插件安装目录执行 `node .\scripts\dgate\configure.js`。Token 只贴在该窗口。
+3. 配置后再次重载窗口。
+4. 调用 `acl_whoami`、`acl_my_permissions`，确认身份是当前成员。
+5. 对非生产库执行一条 `SELECT`，确认能返回结果。
+6. 请求执行 DDL。应被拒绝，并提示走 DMS 结构设计工单。
+
+不要把 Token 写进聊天。不要为了冒烟对生产库执行 DML。

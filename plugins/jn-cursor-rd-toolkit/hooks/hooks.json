@@ -2,9 +2,6 @@
   "hooks": {
     "sessionStart": [
       {
-        "command": "./scripts/session-start.ps1"
-      },
-      {
         "command": "node ./scripts/dgate/session-start.js"
       }
     ],

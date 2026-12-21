@@ -34,13 +34,30 @@ function parseToolInput(raw) {
   }
 }
 
-function isDgateCall(input) {
+function resolveDgateTarget(input) {
   const name = String(input.mcp_server_name || "").toLowerCase();
   const url = String(input.mcp_server_url || input.url || "").toLowerCase();
-  if (name === "dgate" || name.endsWith("-dgate") || name.includes("jn-cursor-rd-toolkit-dgate")) {
-    return true;
+  if (
+    name === "dgate-wms" ||
+    name.endsWith("-dgate-wms") ||
+    name.includes("dgate-wms") ||
+    url.includes("cn-hangzhou")
+  ) {
+    return "wms";
   }
-  return url.includes("dgate-mcp") && url.includes("/mcp/dgate");
+  if (
+    name === "dgate" ||
+    name.endsWith("-dgate") ||
+    name.includes("jn-cursor-rd-toolkit-dgate") ||
+    (url.includes("dgate-mcp") && url.includes("/mcp/dgate"))
+  ) {
+    return "main";
+  }
+  return "";
+}
+
+function isDgateCall(input) {
+  return Boolean(resolveDgateTarget(input));
 }
 
 module.exports = {
@@ -48,5 +65,6 @@ module.exports = {
   parseJson,
   writeJson,
   parseToolInput,
+  resolveDgateTarget,
   isDgateCall,
 };

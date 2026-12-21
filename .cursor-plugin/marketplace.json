@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "团队专用研发工具集合",
-    "version": "0.2.2",
+    "version": "0.3.0",
     "pluginRoot": "plugins"
   },
   "plugins": [

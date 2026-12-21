@@ -13,12 +13,12 @@ async function main() {
     input = {};
   }
 
-  if (isConfigured()) {
+  if (isConfigured("main")) {
     writeJson({});
     return;
   }
 
-  launchConfigure({ sessionId: input.session_id || "", force: false });
+  launchConfigure({ sessionId: input.session_id || "", force: false, target: "main" });
   writeJson({
     additional_context: SETUP_PROMPT,
   });

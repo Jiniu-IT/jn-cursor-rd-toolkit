@@ -5,9 +5,9 @@
 覆盖两类情况：
 
 - 首次接入：插件还没装上，或 MCP 还没配好。
-- 事后修复：插件加载失败、Git 路径不对、Token 缺失或身份核对失败。
+- 事后修复：插件加载失败、Token 缺失或身份核对失败。
 
-终端里能执行 `git --version`，不代表 Grok Build 下载插件时也能找到 Git。Token 只贴在本机配置窗口，不要发到聊天。
+本仓库是公开仓库。Grok Build 下载插件时优先使用本机 Git。找不到 Git 时，会改从 GitHub 下载该提交的压缩包。Token 只贴在本机配置窗口，不要发到聊天。
 
 ## 现象
 
@@ -24,13 +24,15 @@
 PluginGitNotFoundError: Couldn't download this plugin because no working git was found.
 ```
 
-如果插件仓库不能匿名下载，Grok Build 在找不到 Git 后还会改走压缩包下载。私有仓库会返回 404，插件仍然装不上。
+出现上述提示时，先完全退出 Grok Build 再打开，并检查插件是否已经装上。本仓库公开，压缩包可以匿名下载，插件仍可能装上。
+
+插件仍未装上，并且 Windows 上 Grok Build 仍然找不到 Git 时，再按本文做 Git 路径修复。
 
 插件已经装上时，还可能出现：
 
-- 侧边栏 **Customize** 里看不到 `jn-cursor-rd-toolkit` 的 skills、hooks 或 MCP `dgate`。
-- 调用 `dgate` 工具被拒绝，提示本机尚未配置 AccessToken。
-- 已配置 Token，但 `acl_whoami` 失败，或返回的不是本人身份。
+- 侧边栏 **Customize** 里看不到 `jn-cursor-rd-toolkit` 的 skills、hooks，或 MCP `dgate`、`dgate-wms`。
+- 调用 `dgate` 或 `dgate-wms` 工具被拒绝，提示本机尚未配置对应 AccessToken。
+- 已配置 Token，但对应 MCP 的 `acl_whoami` 失败，或返回的不是本人身份。
 
 ## 原因
 
@@ -44,7 +46,9 @@ Grok Build 在 Windows 上下载插件时，按下面顺序查找 `git.exe`：
 
 Git 如果装在非默认目录，例如 `D:\tools\Git`，并且只是加入了 PATH，终端可以正常使用 Git。插件安装仍可能判定找不到 Git。
 
-本说明里的 Git 修复办法：在当前用户目录下建立目录联接，让第 4 个固定路径指向已经安装好的 Git。这一步不需要管理员权限，也不会移动原来的 Git。
+找不到 Git 时，Grok Build 会对 GitHub 仓库按完整 commit 下载压缩包。本仓库公开，这一步可以匿名完成。
+
+插件仍未装上时，Git 修复办法是：在当前用户目录下建立目录联接，让第 4 个固定路径指向已经安装好的 Git。这一步不需要管理员权限，也不会移动原来的 Git。
 
 插件装上之后，MCP 地址由插件下发。每人使用自己的 Agent 和 AccessToken。插件不保存任何人的 Token。本机配置脚本需要 Node.js。
 
@@ -53,24 +57,27 @@ Git 如果装在非默认目录，例如 `D:\tools\Git`，并且只是加入了 
 下面任一情况，按本文处理：
 
 - 第一次安装团队插件 `jn-cursor-rd-toolkit`。
-- Windows 上插件加载失败，提示找不到可用的 git。
-- 插件已装上，但 `dgate` MCP 还不能用本人身份调用。
+- Windows 上插件仍未装上，并且提示找不到可用的 git。
+- 插件已装上，但 `dgate` 或 `dgate-wms` MCP 还不能用本人身份调用。
 
 Git 路径修复只在同时满足下面几条时执行：
 
 - 操作系统是 Windows。
 - 本机已经安装 Git for Windows。
 - 终端执行 `git --version` 能看到版本号。
+- 完全退出 Grok Build 再打开后，插件仍未装上。
 - Grok Build 仍然提示找不到可用的 git。
 
 下面两种情况不要改 Git 路径：
 
-- 本机确实没有安装 Git。先安装 Git for Windows，再完全退出 Grok Build 后重开。
+- 本机确实没有安装 Git。先完全退出 Grok Build 再打开，检查插件是否已经装上。仍未装上时，再安装 Git for Windows。
 - 当前系统是 macOS。Git 按 Grok Build 提示安装后重启应用。macOS 仍要做插件确认和 MCP 初始化。
 
 ## 手工处理
 
 在出问题的电脑上打开终端，按顺序执行。Windows 用 Windows PowerShell。
+
+先完全退出 Grok Build，包括托盘图标，再打开。打开侧边栏 **Customize**。插件已经装上时，跳到第 5 步。
 
 ### 1. 确认 Git 可用
 
@@ -88,7 +95,7 @@ which git
 git --version
 ```
 
-应返回 `git.exe` 或 `git` 的完整路径，并输出版本号。失败则停止。先安装 Git，安装时勾选加入 PATH。
+应返回 `git.exe` 或 `git` 的完整路径，并输出版本号。失败则先安装 Git，安装时勾选加入 PATH，然后完全退出 Grok Build 再打开。
 
 ### 2. 仅 Windows：确认 Git 安装根目录
 
@@ -147,7 +154,7 @@ New-Item -ItemType Junction -Path $link -Target $gitRoot
 
 1. 打开侧边栏 **Customize**。
 2. 确认能看到插件 `jn-cursor-rd-toolkit`。
-3. 确认能看到该插件的 skills、hooks 和 MCP `dgate`。
+3. 确认能看到该插件的 skills、hooks，以及 MCP `dgate` 与 `dgate-wms`。
 
 看不到时，先处理插件加载，再继续。
 
@@ -180,15 +187,23 @@ $auth = Join-Path $env:USERPROFILE ".cursor\dgate\mcp.auth"
 $hasFile = (Test-Path -LiteralPath $auth) -and ((Get-Item -LiteralPath $auth).Length -gt 0)
 $envVal = [Environment]::GetEnvironmentVariable("DGATE_MCP_AUTH", "User")
 $hasEnv = -not [string]::IsNullOrWhiteSpace($envVal)
-"authFile=$hasFile userEnv=$hasEnv"
+"mainAuthFile=$hasFile mainUserEnv=$hasEnv"
+$wmsAuth = Join-Path $env:USERPROFILE ".cursor\dgate\mcp-wms.auth"
+$hasWmsFile = (Test-Path -LiteralPath $wmsAuth) -and ((Get-Item -LiteralPath $wmsAuth).Length -gt 0)
+$wmsEnvVal = [Environment]::GetEnvironmentVariable("DGATE_WMS_MCP_AUTH", "User")
+$hasWmsEnv = -not [string]::IsNullOrWhiteSpace($wmsEnvVal)
+"wmsAuthFile=$hasWmsFile wmsUserEnv=$hasWmsEnv"
 ```
 
 macOS：
 
 ```bash
 auth="$HOME/.cursor/dgate/mcp.auth"
-if [ -s "$auth" ]; then echo "authFile=True"; else echo "authFile=False"; fi
-if [ -n "$(launchctl getenv DGATE_MCP_AUTH)" ]; then echo "userEnv=True"; else echo "userEnv=False"; fi
+if [ -s "$auth" ]; then echo "mainAuthFile=True"; else echo "mainAuthFile=False"; fi
+if [ -n "$(launchctl getenv DGATE_MCP_AUTH)" ]; then echo "mainUserEnv=True"; else echo "mainUserEnv=False"; fi
+wmsAuth="$HOME/.cursor/dgate/mcp-wms.auth"
+if [ -s "$wmsAuth" ]; then echo "wmsAuthFile=True"; else echo "wmsAuthFile=False"; fi
+if [ -n "$(launchctl getenv DGATE_WMS_MCP_AUTH)" ]; then echo "wmsUserEnv=True"; else echo "wmsUserEnv=False"; fi
 ```
 
 ### 8. 打开本机配置窗口
@@ -230,14 +245,13 @@ node ./scripts/dgate/configure.js
 
 按窗口步骤操作：
 
-1. 确认管理员已开通自己的 Agent。不要自己新建 Agent。
-2. 打开河源控制台 `https://dgate.dms.aliyun.com/?lang=zh&region=cn-heyuan`，在自己名下的 Agent 上创建 AccessToken。完整 Token 只显示一次，当场复制。
-3. 在配置窗口粘贴 Token 并回车。输入时屏幕不显示字符，这是正常的。
-4. 看到“已配置”后，完全退出 Grok Build 再打开。
+1. 联系管理员完成身份配置。主业务和 WMS 分开配置。
+2. 管理员把对应 AccessToken 交给你之后，粘贴到本窗口。Token 只留在本机，不要发到聊天。输入时屏幕不显示字符，这是正常的。主业务域 Token 不能用于 WMS。
+3. 看到“已配置”后，完全退出 Grok Build 再打开。
 
 ### 9. 核对身份
 
-重载后，让 Agent 依次调用 `acl_whoami`、`acl_my_permissions`。返回的身份必须是当前成员自己。
+重载后，让 Agent 对已配置的 MCP 依次调用 `acl_whoami`、`acl_my_permissions`。主业务走 `dgate`，WMS 走 `dgate-wms`。返回的身份必须是当前成员自己。
 
 ## 验证
 
@@ -253,8 +267,8 @@ Get-Item -LiteralPath "$env:LOCALAPPDATA\Programs\Git" | Format-List FullName, L
 插件和 MCP 完成后：
 
 - **Customize** 能打开 `jn-cursor-rd-toolkit`。
-- 本机 Token 文件存在，用户环境变量 `DGATE_MCP_AUTH` 已设置。检查时不要打印 Token。
-- `acl_whoami` 返回当前成员身份。
+- 主业务 Token 文件存在，用户环境变量 `DGATE_MCP_AUTH` 已设置。需要访问 WMS 时，WMS Token 文件存在，用户环境变量 `DGATE_WMS_MCP_AUTH` 已设置。检查时不要打印 Token。
+- 对应 MCP 的 `acl_whoami` 返回当前成员身份。
 
 ## 回退
 
@@ -280,7 +294,7 @@ Token 不要发到聊天，也不要写进仓库。需要更换 Token 时，重�
 
 做成团队命令，名称使用 `jn-plugin-setup`。同事在聊天里输入 `/jn-plugin-setup` 后，由助手按下一节正文执行。
 
-这条命令必须放在团队命令里。插件因 Git 装不上时，插件自带的 commands 不会出现。
+这条命令必须放在团队命令里。插件尚未装上时，插件自带的 commands 不会出现。
 
 如果团队里已经发布过 `/fix-cursor-git`，用本命令替换它。
 
@@ -290,12 +304,12 @@ Token 不要发到聊天，也不要写进仓库。需要更换 Token 时，重�
 
 ---
 name: jn-plugin-setup
-description: 初始化或修复团队插件仓 jn-cursor-rd-toolkit，包括 Windows Git 路径和 dgate MCP 本机配置
+description: 初始化或修复团队插件仓 jn-cursor-rd-toolkit，包括插件加载，以及 dgate 与 dgate-wms MCP 本机配置
 ---
 
 # 初始化或修复团队插件仓
 
-同事要安装、初始化或修复团队插件 `jn-cursor-rd-toolkit` 时，按本命令处理。包括：Windows 上找不到 Git、插件加载失败、插件已装上但 dgate MCP 还不能用。
+同事要安装、初始化或修复团队插件 `jn-cursor-rd-toolkit` 时，按本命令处理。包括：插件加载失败、插件已装上但 `dgate` 或 `dgate-wms` MCP 还不能用。
 
 目标：让本机装上该插件，并完成本人 Agent 数据网关 MCP 初始化。不要改业务仓库，不要执行 git commit、push、checkout、restore、reset。不要向同事索要 Token 原文，不要让同事把 Token 贴到聊天。
 
@@ -312,6 +326,8 @@ Grok Build 在 Windows 上下载插件时，会先找这些固定位置里的 `G
 
 然后才在 PATH 里找 `git.exe`。终端里执行 `git --version` 成功，只说明终端能找到 Git。插件安装仍可能报找不到 git。常见原因是 Git 装在了非默认目录。
 
+本仓库是公开仓库。找不到 Git 时，Grok Build 会改从 GitHub 下载该提交的压缩包。先完全退出再打开，检查插件是否已经装上。插件仍未装上时，再做 Windows Git 路径修复。
+
 插件装上之后，MCP 地址由插件下发。每人使用自己的 Agent 和 AccessToken。Token 只保存在本机，不进仓库，不进聊天。
 
 ## 执行步骤
@@ -326,6 +342,8 @@ Grok Build 在 Windows 上下载插件时，会先找这些固定位置里的 `G
 
 macOS 跳过本节，进入 C。
 
+插件已经装上时，跳过本节，进入 C。
+
 3. 用 Windows PowerShell 检查 Git 是否真的可用：
 
 ```powershell
@@ -333,7 +351,7 @@ where.exe git
 git --version
 ```
 
-4. 如果 `where.exe git` 找不到，并且 `git --version` 也失败，停止 Git 修复。告诉同事：本机没有可用的 Git。请从 https://git-scm.com/download/win 安装 Git for Windows，安装时勾选加入 PATH，然后完全退出 Grok Build 再打开。不要继续做路径联接。如果插件已经装上，可以继续做后面的 MCP 检查。
+4. 如果 `where.exe git` 找不到，并且 `git --version` 也失败：先告诉同事完全退出 Grok Build，包括托盘里的进程，再打开，然后检查插件是否已经装上。装上则进入 C。仍未装上时，告诉同事从 https://git-scm.com/download/win 安装 Git for Windows，安装时勾选加入 PATH，然后完全退出再打开。不要继续做路径联接。
 
 5. 如果 Git 可用，记录 `where.exe git` 返回的第一个 `git.exe` 路径。算出 Git 安装根目录：
    - 路径以 `\cmd\git.exe` 结尾时，根目录是 `cmd` 的上一级。
@@ -367,7 +385,7 @@ New-Item -ItemType Junction -Path "$env:LOCALAPPDATA\Programs\Git" -Target "<第
 
 11. 不要把联接建到 `C:\Program Files\Git`。那一步需要管理员权限，而且会改系统目录。
 
-12. 如果本轮新建了联接，或者插件当前加载失败：告诉同事完全退出 Grok Build，包括托盘里的进程，再打开，然后重新加载插件。只关窗口不够。本轮到此结束，不要继续做 MCP 配置。请同事在插件装上后再次执行 `/jn-plugin-setup`。
+12. 如果本轮新建了联接，或者插件仍未装上：告诉同事完全退出 Grok Build，包括托盘里的进程，再打开，然后重新加载插件。只关窗口不够。本轮到此结束，不要继续做 MCP 配置。请同事在插件装上后再次执行 `/jn-plugin-setup`。
 
 ### C. 确认插件已装上
 
@@ -389,7 +407,7 @@ if (Test-Path -LiteralPath $cacheRoot) {
 $candidates
 ```
 
-14. 同时检查当前会话是否已加载 MCP `dgate`，工具命名空间一般是 `plugin-jn-cursor-rd-toolkit-dgate`。
+14. 同时检查当前会话是否已加载 MCP `dgate` 与 `dgate-wms`。工具命名空间一般是 `plugin-jn-cursor-rd-toolkit-dgate` 和 `plugin-jn-cursor-rd-toolkit-dgate-wms`。
 
 15. 如果找不到 `configure.js`，并且 MCP 也未加载：停止。告诉同事打开 **Customize**，确认团队市场里的 `jn-cursor-rd-toolkit` 已安装。Windows 上如果仍提示找不到 git，回到 B。装上后完全退出再打开，然后再次执行 `/jn-plugin-setup`。
 
@@ -399,7 +417,7 @@ $candidates
 
 17. 检查 Node.js 是否可用。Windows 用 `where.exe node` 和 `node --version`。macOS 用 `which node` 和 `node --version`。失败则停止。告诉同事先安装 Node.js LTS，再完全退出 Grok Build 后重开，然后再次执行本命令。
 
-18. 检查本机 Token 是否已保存。只报告文件是否存在、用户环境变量是否已设置。不要读取文件内容，不要打印 `DGATE_MCP_AUTH` 的值，不要把 Token 写进回复。
+18. 检查本机 Token 是否已保存。只报告文件是否存在、用户环境变量是否已设置。不要读取文件内容，不要打印 `DGATE_MCP_AUTH` 或 `DGATE_WMS_MCP_AUTH` 的值，不要把 Token 写进回复。
 
 Windows：
 
@@ -408,20 +426,28 @@ $auth = Join-Path $env:USERPROFILE ".cursor\dgate\mcp.auth"
 $hasFile = (Test-Path -LiteralPath $auth) -and ((Get-Item -LiteralPath $auth).Length -gt 0)
 $envVal = [Environment]::GetEnvironmentVariable("DGATE_MCP_AUTH", "User")
 $hasEnv = -not [string]::IsNullOrWhiteSpace($envVal)
-"authFile=$hasFile userEnv=$hasEnv"
+"mainAuthFile=$hasFile mainUserEnv=$hasEnv"
+$wmsAuth = Join-Path $env:USERPROFILE ".cursor\dgate\mcp-wms.auth"
+$hasWmsFile = (Test-Path -LiteralPath $wmsAuth) -and ((Get-Item -LiteralPath $wmsAuth).Length -gt 0)
+$wmsEnvVal = [Environment]::GetEnvironmentVariable("DGATE_WMS_MCP_AUTH", "User")
+$hasWmsEnv = -not [string]::IsNullOrWhiteSpace($wmsEnvVal)
+"wmsAuthFile=$hasWmsFile wmsUserEnv=$hasWmsEnv"
 ```
 
 macOS：
 
 ```bash
 auth="$HOME/.cursor/dgate/mcp.auth"
-if [ -s "$auth" ]; then echo "authFile=True"; else echo "authFile=False"; fi
-if [ -n "$(launchctl getenv DGATE_MCP_AUTH)" ]; then echo "userEnv=True"; else echo "userEnv=False"; fi
+if [ -s "$auth" ]; then echo "mainAuthFile=True"; else echo "mainAuthFile=False"; fi
+if [ -n "$(launchctl getenv DGATE_MCP_AUTH)" ]; then echo "mainUserEnv=True"; else echo "mainUserEnv=False"; fi
+wmsAuth="$HOME/.cursor/dgate/mcp-wms.auth"
+if [ -s "$wmsAuth" ]; then echo "wmsAuthFile=True"; else echo "wmsAuthFile=False"; fi
+if [ -n "$(launchctl getenv DGATE_WMS_MCP_AUTH)" ]; then echo "wmsUserEnv=True"; else echo "wmsUserEnv=False"; fi
 ```
 
-19. 如果 Token 文件和用户环境变量都已就绪，并且 MCP 已加载：调用 `acl_whoami`、`acl_my_permissions`。身份是当前成员自己时，初始化完成，进入回复。不要为了初始化对生产库执行 DML，也不要执行 DDL。
+19. 如果主业务 Token 文件和用户环境变量都已就绪，并且 MCP 已加载：对 `dgate` 调用 `acl_whoami`、`acl_my_permissions`。身份是当前成员自己时，主业务初始化完成。同事需要访问 WMS 时，再对 `dgate-wms` 做同样核对。不要为了初始化对生产库执行 DML，也不要执行 DDL。
 
-20. 如果 Token 缺失、用户环境变量缺失、或 `acl_whoami` 失败：在第 16 步选定的插件目录启动本机配置窗口。
+20. 如果对应 Token 缺失、用户环境变量缺失、或 `acl_whoami` 失败：在第 16 步选定的插件目录启动本机配置窗口。
 
 Windows：
 
@@ -452,18 +478,18 @@ node ./scripts/dgate/configure.js
 ```
 
 22. 指导同事按窗口步骤操作，不要改写这些约束：
-   - 确认管理员已开通自己的 Agent。不要在快速接入里新建 Agent。
-   - 打开河源控制台 `https://dgate.dms.aliyun.com/?lang=zh&region=cn-heyuan`，在已有 Agent 上创建 AccessToken，当场保存。
-   - 在本机配置窗口粘贴 Token 并回车。不要把 Token 发给 Agent，也不要贴到聊天。
+   - 联系管理员完成身份配置。主业务和 WMS 分开配置。
+   - 管理员把对应 AccessToken 交给同事之后，在本机配置窗口选择对应业务，粘贴 Token 并回车。不要把 Token 发给 Agent，也不要贴到聊天。主业务域 Token 不能用于 `dgate-wms`。
    - 看到“已配置”后，完全退出 Grok Build 再打开。
-   - 再次执行 `/jn-plugin-setup`，或让 Agent 调用 `acl_whoami`、`acl_my_permissions`，确认身份是自己。
+   - 再次执行 `/jn-plugin-setup`，或让 Agent 对对应 MCP 调用 `acl_whoami`、`acl_my_permissions`，确认身份是自己。
 
-23. 如果同事说管理员还没开通 Agent：停止 MCP 配置。告诉同事联系账号管理员。管理员需要做的事：
-   - 在河源地域把成员加入网关。
-   - 在用户管理中为该成员代建 Agent，所属人必须是该成员，模式 HUMAN_BOUND。
+23. 如果同事说管理员还没完成身份配置：停止 MCP 配置。告诉同事联系账号管理员。管理员需要做的事：
+   - 主业务在河源地域把成员加入网关；WMS 在杭州地域把成员加入网关。
+   - 在对应地域的用户管理中为该成员代建 Agent，所属人必须是该成员，模式 HUMAN_BOUND。
+   - 在对应地域为该成员的 Agent 创建 AccessToken，并把 Token 交给该成员本人。
    - 按任务授予最小数据权限。管理员角色本身不授予 SQL 权限。
-   - 在河源控制台配置并发布 SQL 审批模板，指定审批人。
-   - 在河源控制台配置安全策略并绑定到目标数据源：SELECT 设为 ALLOW；生产数据源的 DML 设为 APPROVE 并绑定审批模板；非生产数据源的 DML 设为 ALLOW；DDL 设为 DENY。
+   - 在对应地域控制台配置并发布 SQL 审批模板，指定审批人。
+   - 在对应地域控制台配置安全策略并绑定到目标数据源：SELECT 设为 ALLOW；生产数据源的 DML 设为 APPROVE 并绑定审批模板；非生产数据源的 DML 设为 ALLOW；DDL 设为 DENY。
 
 ## 回复同事时必须写清
 
@@ -474,8 +500,8 @@ node ./scripts/dgate/configure.js
 - 插件目录是否找到，用的是 `cache` 还是 `local`。
 - MCP 是否已加载。
 - Node.js 是否可用。
-- Token 文件和用户环境变量是否已就绪。只写已就绪或未就绪，不要写 Token 内容。
-- 是否已调用 `acl_whoami`，返回的是否为当前成员身份。
+- 主业务与 WMS 的 Token 文件和用户环境变量是否已就绪。只写已就绪或未就绪，不要写 Token 内容。同事不访问 WMS 时，WMS 未配置可以写明。
+- 是否已对对应 MCP 调用 `acl_whoami`，返回的是否为当前成员身份。
 - 本轮是否要求完全退出 Grok Build 再打开。只关窗口不够。
 - 如需撤销 Git 联接，只删除联接本身，不会删除原来的 Git 安装目录：
 

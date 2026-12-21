@@ -5,6 +5,12 @@
       "headers": {
         "Authorization": "Bearer ${env:DGATE_MCP_AUTH}"
       }
+    },
+    "dgate-wms": {
+      "url": "https://dgate-mcp-cn-hangzhou.aliyuncs.com/mcp/dgate",
+      "headers": {
+        "Authorization": "Bearer ${env:DGATE_WMS_MCP_AUTH}"
+      }
     }
   }
 }

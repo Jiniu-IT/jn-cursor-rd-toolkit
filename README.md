@@ -34,10 +34,9 @@ jn-cursor-rd-toolkit/
 
 未配置对应 Token 时，本域 hooks 会弹出本机配置窗口。按窗口步骤操作：
 
-1. 确认管理员已开通自己的 Agent。
-2. 主业务域在河源控制台创建 AccessToken；WMS 在杭州控制台创建 AccessToken。
-3. 在配置窗口选择对应业务，粘贴 Token 并回车。
-4. 重载 Grok Build，再让 Agent 调用对应 MCP 的 `acl_whoami` 核对身份。
+1. 联系管理员完成身份配置。主业务和 WMS 分开配置。
+2. 管理员把对应 AccessToken 交给你之后，在配置窗口选择对应业务，粘贴 Token 并回车。
+3. 重载 Grok Build，再让 Agent 调用对应 MCP 的 `acl_whoami` 核对身份。
 
 窗口没有弹出时，在插件安装目录执行：
 
@@ -53,7 +52,7 @@ macOS 使用同一条 `node` 命令。Token 只贴在配置窗口，不要发到
 
 ## 成员初始化与修复
 
-团队命令 `/jn-plugin-setup` 的正文维护在 [团队插件仓初始化与修复](docs/jn-plugin-setup.md)。管理员把该文「斜杠命令正文」发布为团队命令。插件因 Git 装不上时，插件内 commands 不可用，所以这条命令放在团队命令里维护。
+团队命令 `/jn-plugin-setup` 的正文维护在 [团队插件仓初始化与修复](docs/jn-plugin-setup.md)。管理员把该文「斜杠命令正文」发布为团队命令。插件尚未装上时，插件内 commands 不可用，所以这条命令放在团队命令里维护。
 
 ## 本地试装
 
@@ -78,11 +77,11 @@ macOS 使用同一条 `node` 命令。Token 只贴在配置窗口，不要发到
 
 ## 发布到团队市场
 
-1. 推送到 GitHub（私有仓库即可）
+1. 推送到 GitHub。本仓库是公开仓库。
 2. Dashboard → **Plugins** → **Team Marketplaces** → **Add Marketplace** → **Import from Repo**
 3. 按需设 **Default Off / Default On / Required**，并可打开 **Auto Refresh**（需安装 Cursor GitHub App）
 
-私有仓库需要在该仓库上安装 Cursor GitHub App，否则市场读不到内容。路径：Dashboard → **Integrations** → GitHub → **Connect** / **Manage Connections**，授予本仓库访问权限。
+打开 Auto Refresh 时，在该仓库上安装 Cursor GitHub App。路径：Dashboard → **Integrations** → GitHub → **Connect** / **Manage Connections**，授予本仓库访问权限。
 
 ## 版本
 

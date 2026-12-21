@@ -25,14 +25,19 @@ jn-cursor-rd-toolkit/
 
 ## Agent 数据网关
 
-插件下发河源 MCP：`https://dgate-mcp-cn-heyuan.aliyuncs.com/mcp/dgate`。Header 读取当前用户环境变量 `DGATE_MCP_AUTH`。每人使用自己的 Agent 和 AccessToken。
+插件按业务下发两条 Agent 数据网关 MCP：
 
-未配置 Token 时，本域 hooks 会弹出本机配置窗口。按窗口步骤操作：
+- 主业务域 `dgate`：`https://dgate-mcp-cn-heyuan.aliyuncs.com/mcp/dgate`。Header 读取当前用户环境变量 `DGATE_MCP_AUTH`。
+- WMS `dgate-wms`：`https://dgate-mcp-cn-hangzhou.aliyuncs.com/mcp/dgate`。Header 读取当前用户环境变量 `DGATE_WMS_MCP_AUTH`。
+
+每人使用自己的 Agent 和 AccessToken。主业务域 Token 与 WMS Token 分开保存，不能交叉使用。
+
+未配置对应 Token 时，本域 hooks 会弹出本机配置窗口。按窗口步骤操作：
 
 1. 确认管理员已开通自己的 Agent。
-2. 在河源控制台为自己的 Agent 创建 AccessToken。
-3. 在配置窗口粘贴 Token 并回车。
-4. 重载 Grok Build，再让 Agent 调用 `acl_whoami` 核对身份。
+2. 主业务域在河源控制台创建 AccessToken；WMS 在杭州控制台创建 AccessToken。
+3. 在配置窗口选择对应业务，粘贴 Token 并回车。
+4. 重载 Grok Build，再让 Agent 调用对应 MCP 的 `acl_whoami` 核对身份。
 
 窗口没有弹出时，在插件安装目录执行：
 
@@ -42,7 +47,7 @@ node .\scripts\dgate\configure.js
 
 macOS 使用同一条 `node` 命令。Token 只贴在配置窗口，不要发到聊天。
 
-本域 hooks 只处理 `dgate` MCP：`SELECT` 放行，DDL 拒绝。非生产 DML 直接执行，生产 DML 交给网关审批。其他 MCP、CLI 和普通工具不受影响。
+本域 hooks 只处理 `dgate` 与 `dgate-wms` MCP：`SELECT` 放行，DDL 拒绝。非生产 DML 直接执行，生产 DML 交给网关审批。其他 MCP、CLI 和普通工具不受影响。主业务库走 `dgate`，WMS 库走 `dgate-wms`。
 
 边界说明见 [插件与外部 MCP 协同边界](docs/plugin-and-mcp-boundary.md)。
 
@@ -55,9 +60,9 @@ macOS 使用同一条 `node` 命令。Token 只贴在配置窗口，不要发到
 1. 把 `plugins\jn-cursor-rd-toolkit` 复制到 `%USERPROFILE%\.cursor\plugins\local\jn-cursor-rd-toolkit`。不要用指向仓库目录的符号链接。
 2. 确认已允许本地插件导入。Enterprise 默认可能关闭。
 3. 执行 `Developer: Reload Window`。
-4. 打开侧边栏 **Customize**，确认能看到本插件的 skills、hooks 和 MCP。
-5. 未配置 Token 时调用 dgate 工具，确认被拒绝且回复中没有 Token。
-6. 配置 Token 并重载后，调用 `acl_whoami`，确认返回当前成员身份。
+4. 打开侧边栏 **Customize**，确认能看到本插件的 skills、hooks，以及 MCP `dgate` 与 `dgate-wms`。
+5. 未配置对应 Token 时调用该 MCP 工具，确认被拒绝且回复中没有 Token。
+6. 配置 Token 并重载后，调用对应 MCP 的 `acl_whoami`，确认返回当前成员身份。
 
 完整冒烟步骤见 `.cursor/skills/plugin-local-smoke/SKILL.md`。
 

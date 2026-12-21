@@ -2,34 +2,39 @@
 
 const path = require("path");
 const { spawn } = require("child_process");
-const { isConfigured, readLaunchSession, writeLaunchSession } = require("./auth-store");
+const { isConfigured, normalizeTarget, readLaunchSession, writeLaunchSession } = require("./auth-store");
 
-function shouldSkipLaunch(sessionId, force) {
+function shouldSkipLaunch(sessionId, force, target) {
   if (process.env.DGATE_CONFIGURE_NO_LAUNCH === "1") {
     return true;
   }
-  if (isConfigured()) {
+  if (isConfigured(target)) {
     return true;
   }
-  if (!force && sessionId && readLaunchSession() === sessionId) {
+  if (!force && sessionId && readLaunchSession() === `${sessionId}:${target}`) {
     return true;
   }
   return false;
 }
 
-function launchWindow() {
+function launchWindow(target) {
   const scriptDir = __dirname;
   const configureJs = path.join(scriptDir, "configure.js");
+  const targetArg = `--target=${target}`;
   if (process.platform === "win32") {
-    spawn("cmd.exe", ["/c", "start", "DGate 配置", "/D", scriptDir, "cmd.exe", "/k", "node", "configure.js"], {
-      detached: true,
-      stdio: "ignore",
-      windowsHide: false,
-    }).unref();
+    spawn(
+      "cmd.exe",
+      ["/c", "start", "DGate 配置", "/D", scriptDir, "cmd.exe", "/k", "node", "configure.js", targetArg],
+      {
+        detached: true,
+        stdio: "ignore",
+        windowsHide: false,
+      }
+    ).unref();
     return;
   }
   if (process.platform === "darwin") {
-    const shellCmd = `cd ${JSON.stringify(scriptDir)} && node ${JSON.stringify(configureJs)}`;
+    const shellCmd = `cd ${JSON.stringify(scriptDir)} && node ${JSON.stringify(configureJs)} ${targetArg}`;
     spawn(
       "osascript",
       [
@@ -46,12 +51,13 @@ function launchWindow() {
 function launchConfigure(options) {
   const sessionId = options && options.sessionId ? String(options.sessionId) : "";
   const force = Boolean(options && options.force);
-  if (shouldSkipLaunch(sessionId, force)) {
+  const target = normalizeTarget(options && options.target).id;
+  if (shouldSkipLaunch(sessionId, force, target)) {
     return false;
   }
-  launchWindow();
+  launchWindow(target);
   if (sessionId) {
-    writeLaunchSession(sessionId);
+    writeLaunchSession(`${sessionId}:${target}`);
   }
   return true;
 }
@@ -62,7 +68,9 @@ module.exports = {
 
 if (require.main === module) {
   const sessionArg = process.argv.find((arg) => arg.startsWith("--session-id="));
+  const targetArg = process.argv.find((arg) => arg.startsWith("--target="));
   const sessionId = sessionArg ? sessionArg.slice("--session-id=".length) : "";
+  const target = targetArg ? targetArg.slice("--target=".length) : "main";
   const force = process.argv.includes("--force");
-  launchConfigure({ sessionId, force });
+  launchConfigure({ sessionId, force, target });
 }

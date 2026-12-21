@@ -3,15 +3,33 @@
 const readline = require("readline");
 const { isConfigured, saveToken } = require("./auth-store");
 
-const OPENING_TEXT = `Agent 数据网关本机配置
-
-请按下面步骤操作。Token 只贴在本窗口，不要发到聊天，也不要发给 Agent。
-
-1. 确认账号管理员已经为你开通 Agent。不要自己新建 Agent。
-2. 打开河源 Agent 数据网关控制台，进入你名下的 Agent，创建 AccessToken。完整 Token 只显示一次，请当场复制。
-3. 回到本窗口，粘贴 Token，然后按回车。输入时屏幕不显示字符，这是正常的。
-4. 看到“已配置”后，重载 Grok Build 窗口。
-`;
+const TARGET_TEXT = {
+  main: {
+    title: "主业务域",
+    popupLead: [
+      "当前有 Agent 正在试图访问主业务数据库。",
+      "本机还没有完成 MCP 身份配置，所以这次访问被拦住了。",
+    ].join("\n"),
+    body: [
+      "请联系管理员完成身份配置。",
+      "",
+      "管理员把 AccessToken 交给你之后，粘贴到本窗口。Token 只留在本机，不要发到聊天。",
+    ].join("\n"),
+  },
+  wms: {
+    title: "WMS",
+    popupLead: [
+      "当前有 Agent 正在试图访问 WMS 数据库。",
+      "本机还没有完成 MCP 身份配置，所以这次访问被拦住了。",
+    ].join("\n"),
+    body: [
+      "请联系管理员完成 WMS 身份配置。",
+      "主业务域 Token 不能用于 WMS。",
+      "",
+      "管理员把 WMS AccessToken 交给你之后，粘贴到本窗口。Token 只留在本机，不要发到聊天。",
+    ].join("\n"),
+  },
+};
 
 function writeLine(text) {
   process.stdout.write(`${text}\n`);
@@ -70,34 +88,93 @@ function readHidden(prompt) {
 
 async function promptToken() {
   for (;;) {
-    const token = (await readHidden("请粘贴 AccessToken 后按回车：")).trim();
+    const token = (await readHidden("请粘贴 AccessToken 后按回车（输入时不显示字符）：")).trim();
     if (token) {
       return token;
     }
-    writeLine("未读到 Token。请重新粘贴后按回车。输入时屏幕不显示字符，这是正常的。");
+    writeLine("未读到 Token。请重新粘贴后按回车。");
   }
 }
 
-async function main() {
-  if (!process.stdin.isTTY) {
-    writeLine("请在弹出的配置窗口中运行本命令，不要通过聊天或管道传入 Token。");
-    process.exit(1);
+function parseTargetArg() {
+  const targetArg = process.argv.find((arg) => arg.startsWith("--target="));
+  if (!targetArg) {
+    return "";
   }
+  const value = targetArg.slice("--target=".length).trim().toLowerCase();
+  if (value === "wms" || value === "dgate-wms") {
+    return "wms";
+  }
+  if (value === "main" || value === "dgate") {
+    return "main";
+  }
+  return "";
+}
 
-  writeLine(OPENING_TEXT);
+function statusText(target) {
+  return isConfigured(target) ? "已配置" : "未配置";
+}
 
-  if (isConfigured()) {
-    writeLine("本机已保存过 AccessToken。覆盖请输入 Y 后按回车，保留现有配置请直接按回车。");
+async function chooseTarget() {
+  writeLine("请选择要配置的业务：");
+  writeLine(`1. 主业务域：${statusText("main")}`);
+  writeLine(`2. WMS：${statusText("wms")}`);
+  writeLine("3. 依次配置两个");
+  writeLine("直接回车退出。");
+  const answer = (await readVisible("请选择：")).trim();
+  if (answer === "1") {
+    return ["main"];
+  }
+  if (answer === "2") {
+    return ["wms"];
+  }
+  if (answer === "3") {
+    return ["main", "wms"];
+  }
+  return [];
+}
+
+async function configureTarget(target, fromPopup) {
+  const spec = TARGET_TEXT[target];
+  writeLine("");
+  if (fromPopup) {
+    writeLine(spec.popupLead);
+    writeLine("");
+  }
+  writeLine(spec.body);
+
+  if (isConfigured(target)) {
+    writeLine("");
+    writeLine("本机已保存过 AccessToken。输入 Y 后回车可覆盖，直接回车则保留。");
     const answer = (await readVisible("")).trim();
     if (answer.toUpperCase() !== "Y") {
-      writeLine("已保留现有配置。如需更换 Token，请重新打开本窗口并选择覆盖。");
+      writeLine("已保留现有配置。");
       return;
     }
   }
 
+  writeLine("");
   const token = await promptToken();
-  saveToken(token);
-  writeLine("已配置。请重载 Grok Build 窗口，然后让 Agent 调用 acl_whoami，确认返回的是你自己的身份。");
+  saveToken(token, target);
+  writeLine(`${spec.title} 已配置。请重载 Grok Build。`);
+}
+
+async function main() {
+  if (!process.stdin.isTTY) {
+    writeLine("请在本机终端窗口运行本命令。");
+    process.exit(1);
+  }
+
+  const forcedTarget = parseTargetArg();
+  const targets = forcedTarget ? [forcedTarget] : await chooseTarget();
+  if (targets.length === 0) {
+    writeLine("已退出。");
+    return;
+  }
+
+  for (const target of targets) {
+    await configureTarget(target, Boolean(forcedTarget));
+  }
 }
 
 main().catch((err) => {

@@ -27,7 +27,7 @@ Get-ChildItem -LiteralPath $src -Force -Recurse -File | ForEach-Object {
 
 2. 确认已允许本地插件导入。
 3. 执行 `Developer: Reload Window`。
-4. 打开 **Customize**，确认能看到本插件的 skills、hooks 和 MCP `dgate`。
+4. 打开 **Customize**，确认能看到本插件的 skills、hooks，以及 MCP `dgate` 与 `dgate-wms`。
 
 仓库里的插件文件再次改过后，重新复制并重载。
 
@@ -36,8 +36,10 @@ Get-ChildItem -LiteralPath $src -Force -Recurse -File | ForEach-Object {
 1. 本机没有 `%USERPROFILE%\.cursor\dgate\mcp.auth` 时，调用 `acl_whoami`。调用应被拒绝，回复中不能出现 Token。
 2. 配置窗口未弹出时，在插件安装目录执行 `node .\scripts\dgate\configure.js`。Token 只贴在该窗口。
 3. 配置后再次重载窗口。
-4. 调用 `acl_whoami`、`acl_my_permissions`，确认身份是当前成员。
-5. 对非生产库执行一条 `SELECT`，确认能返回结果。
-6. 请求执行 DDL。应被拒绝，并提示走 DMS 结构设计工单。
+4. 对 `dgate` 调用 `acl_whoami`、`acl_my_permissions`，确认身份是当前成员。
+5. 对主业务非生产库执行一条 `SELECT`，确认能返回结果。
+6. 请求对 `dgate` 执行 DDL。应被拒绝，并提示走 DMS 结构设计工单。
+7. 本机没有 `%USERPROFILE%\.cursor\dgate\mcp-wms.auth` 时，调用 `dgate-wms` 的 `acl_whoami`。调用应被拒绝，回复中不能出现 Token。
+8. 已配置 WMS Token 时，对 `dgate-wms` 调用 `acl_whoami`，确认身份是当前成员。
 
 不要把 Token 写进聊天。不要为了冒烟对生产库执行 DML。

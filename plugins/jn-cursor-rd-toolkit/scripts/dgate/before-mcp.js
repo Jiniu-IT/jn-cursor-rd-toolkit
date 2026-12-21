@@ -2,9 +2,9 @@
 
 const { isConfigured } = require("./auth-store");
 const { launchConfigure } = require("./launch-configure");
-const { SETUP_PROMPT } = require("./setup-prompt");
+const { getSetupPrompt } = require("./setup-prompt");
 const { classifySql, hasDdl } = require("./sql-kind");
-const { readStdin, parseJson, writeJson, parseToolInput, isDgateCall } = require("./hook-io");
+const { readStdin, parseJson, writeJson, parseToolInput, resolveDgateTarget } = require("./hook-io");
 
 const DDL_MESSAGE = "禁止通过 Agent 数据网关执行 DDL。库表结构变更需要走 DMS 结构设计工单。";
 const CONFIRM_MESSAGE = "该 SQL 需要人工审查。请先展示 SQL 与原因，得到用户明确同意后再带 confirm 重试。confirm 不能代替审批。";
@@ -52,14 +52,15 @@ async function main() {
     return;
   }
 
-  if (!isDgateCall(input)) {
+  const target = resolveDgateTarget(input);
+  if (!target) {
     allow();
     return;
   }
 
-  if (!isConfigured()) {
-    launchConfigure({ sessionId: input.session_id || "", force: true });
-    deny(SETUP_PROMPT);
+  if (!isConfigured(target)) {
+    launchConfigure({ sessionId: input.session_id || "", force: true, target });
+    deny(getSetupPrompt(target));
     return;
   }
 

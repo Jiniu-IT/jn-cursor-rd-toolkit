@@ -22,5 +22,5 @@ alwaysApply: true
 
 1. 插件只下发当前有效的 skills、hooks、MCP。
 2. Token、密码、本机密钥文件不进仓库、聊天、日志。
-3. 本域 hooks 只处理 `dgate` MCP。
+3. 本域 hooks 只处理 `dgate` 与 `dgate-wms` MCP。
 4. 本地试装复制插件目录。不要把仓库目录符号链接到 `%USERPROFILE%\.cursor\plugins\local`。

@@ -10,6 +10,7 @@ jn-cursor-rd-toolkit/
 ├── .cursor/rules/plugin-release.mdc
 ├── .cursor/skills/plugin-local-smoke/SKILL.md
 ├── docs/plugin-and-mcp-boundary.md
+├── docs/jn-plugin-setup.md
 ├── plugins/
 │   └── jn-cursor-rd-toolkit/
 │       ├── .cursor-plugin/plugin.json
@@ -44,6 +45,10 @@ macOS 使用同一条 `node` 命令。Token 只贴在配置窗口，不要发到
 本域 hooks 只处理 `dgate` MCP：`SELECT` 放行，DDL 拒绝。非生产 DML 直接执行，生产 DML 交给网关审批。其他 MCP、CLI 和普通工具不受影响。
 
 边界说明见 [插件与外部 MCP 协同边界](docs/plugin-and-mcp-boundary.md)。
+
+## 成员初始化与修复
+
+团队命令 `/jn-plugin-setup` 的正文维护在 [团队插件仓初始化与修复](docs/jn-plugin-setup.md)。管理员把该文「斜杠命令正文」发布为团队命令。插件因 Git 装不上时，插件内 commands 不可用，所以这条命令放在团队命令里维护。
 
 ## 本地试装
 

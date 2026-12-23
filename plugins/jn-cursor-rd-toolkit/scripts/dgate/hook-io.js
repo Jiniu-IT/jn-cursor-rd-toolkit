@@ -37,11 +37,17 @@ function parseToolInput(raw) {
 function resolveDgateTarget(input) {
   const name = String(input.mcp_server_name || "").toLowerCase();
   const url = String(input.mcp_server_url || input.url || "").toLowerCase();
+  const command = [input.command, input.args]
+    .flat()
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
   if (
     name === "dgate-wms" ||
     name.endsWith("-dgate-wms") ||
     name.includes("dgate-wms") ||
-    url.includes("cn-hangzhou")
+    url.includes("cn-hangzhou") ||
+    command.includes("--target=wms")
   ) {
     return "wms";
   }
@@ -49,7 +55,8 @@ function resolveDgateTarget(input) {
     name === "dgate" ||
     name.endsWith("-dgate") ||
     name.includes("jn-cursor-rd-toolkit-dgate") ||
-    (url.includes("dgate-mcp") && url.includes("/mcp/dgate"))
+    (url.includes("dgate-mcp") && url.includes("/mcp/dgate")) ||
+    command.includes("mcp-proxy.js")
   ) {
     return "main";
   }

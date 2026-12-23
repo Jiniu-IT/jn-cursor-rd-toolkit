@@ -59,7 +59,7 @@ async function main() {
   }
 
   if (!isConfigured(target)) {
-    launchConfigure({ sessionId: input.session_id || "", force: true, target });
+    launchConfigure({ target });
     deny(getSetupPrompt(target));
     return;
   }

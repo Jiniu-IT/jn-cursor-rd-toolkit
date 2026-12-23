@@ -27,15 +27,17 @@ jn-cursor-rd-toolkit/
 
 插件按业务下发两条 Agent 数据网关 MCP：
 
-- 主业务域 `dgate`：`https://dgate-mcp-cn-heyuan.aliyuncs.com/mcp/dgate`。Header 读取当前用户环境变量 `DGATE_MCP_AUTH`。
-- WMS `dgate-wms`：`https://dgate-mcp-cn-hangzhou.aliyuncs.com/mcp/dgate`。Header 读取当前用户环境变量 `DGATE_WMS_MCP_AUTH`。
+- 主业务域 `dgate`：本机代理连接 `https://dgate-mcp-cn-heyuan.aliyuncs.com/mcp/dgate`。代理读取 Token 文件，没有文件时再读用户环境变量 `DGATE_MCP_AUTH`。
+- WMS `dgate-wms`：本机代理连接 `https://dgate-mcp-cn-hangzhou.aliyuncs.com/mcp/dgate`。代理读取 Token 文件，没有文件时再读用户环境变量 `DGATE_WMS_MCP_AUTH`。
 
 每人使用自己的 Agent 和 AccessToken。主业务域 Token 与 WMS Token 分开保存，不能交叉使用。
 
-未配置对应 Token 时，本域 hooks 会弹出本机配置窗口。按窗口步骤操作：
+`dgate` 与 `dgate-wms` 都是可选的。没有权限，或暂时不让 Agent 使用某侧服务时，打开侧边栏 **Customize**，关闭对应 MCP。关闭后，对话里不再出现该 MCP 的工具。以后要重新使用时，先在 **Customize** 打开该 MCP，再配置 Token。
+
+未配置 Token 时，`dgate` 与 `dgate-wms` 仍会加载。Agent 调用尚未配置 Token 的 MCP 时，本域 hooks 会拒绝这次调用，并弹出本机配置窗口。按窗口步骤操作：
 
 1. 联系管理员完成身份配置。主业务和 WMS 分开配置。
-2. 管理员把对应 AccessToken 交给你之后，在配置窗口选择对应业务，粘贴 Token 并回车。
+2. 管理员把对应 AccessToken 交给你之后，在配置窗口选择对应业务，粘贴 Token 并回车。粘贴后窗口显示 `*`，不显示 Token 原文。
 3. 重载 Grok Build，再让 Agent 调用对应 MCP 的 `acl_whoami` 核对身份。
 
 窗口没有弹出时，在插件安装目录执行：

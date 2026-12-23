@@ -11,9 +11,15 @@ const TARGET_TEXT = {
       "本机还没有完成 MCP 身份配置，所以这次访问被拦住了。",
     ].join("\n"),
     body: [
+      "本窗口只保存主业务域 AccessToken。",
       "请联系管理员完成身份配置。",
       "",
       "管理员把 AccessToken 交给你之后，粘贴到本窗口。Token 只留在本机，不要发到聊天。",
+      "粘贴后应看到一串 *，屏幕不显示 Token 原文。Windows 窗口可用右键粘贴。",
+      "",
+      "没有权限，或暂时不让 Agent 使用该服务时，打开侧边栏 Customize，关闭 dgate。",
+      "关闭后，对话里不再出现该 MCP 的工具。",
+      "以后要重新使用时，先在 Customize 打开 dgate，再运行配置命令粘贴 Token。",
     ].join("\n"),
   },
   wms: {
@@ -23,10 +29,16 @@ const TARGET_TEXT = {
       "本机还没有完成 MCP 身份配置，所以这次访问被拦住了。",
     ].join("\n"),
     body: [
+      "本窗口只保存 WMS AccessToken。",
       "请联系管理员完成 WMS 身份配置。",
       "主业务域 Token 不能用于 WMS。",
       "",
       "管理员把 WMS AccessToken 交给你之后，粘贴到本窗口。Token 只留在本机，不要发到聊天。",
+      "粘贴后应看到一串 *，屏幕不显示 Token 原文。Windows 窗口可用右键粘贴。",
+      "",
+      "没有权限，或暂时不让 Agent 使用该服务时，打开侧边栏 Customize，关闭 dgate-wms。",
+      "关闭后，对话里不再出现该 MCP 的工具。",
+      "以后要重新使用时，先在 Customize 打开 dgate-wms，再运行配置命令粘贴 Token。",
     ].join("\n"),
   },
 };
@@ -46,6 +58,11 @@ function readVisible(prompt) {
       resolve(String(answer || ""));
     });
   });
+}
+
+function isVisibleChar(ch) {
+  const code = ch.charCodeAt(0);
+  return code >= 32 && code !== 127;
 }
 
 function readHidden(prompt) {
@@ -76,10 +93,17 @@ function readHidden(prompt) {
           process.exit(1);
         }
         if (ch === "\u007f" || ch === "\b") {
-          value = value.slice(0, -1);
+          if (value.length > 0) {
+            value = value.slice(0, -1);
+            process.stdout.write("\b \b");
+          }
+          continue;
+        }
+        if (!isVisibleChar(ch)) {
           continue;
         }
         value += ch;
+        process.stdout.write("*");
       }
     };
     stdin.on("data", onData);
@@ -88,8 +112,9 @@ function readHidden(prompt) {
 
 async function promptToken() {
   for (;;) {
-    const token = (await readHidden("请粘贴 AccessToken 后按回车（输入时不显示字符）：")).trim();
+    const token = (await readHidden("请粘贴 AccessToken 后按回车（粘贴后显示 *，不显示原文）：")).trim();
     if (token) {
+      writeLine(`已读到 ${token.length} 个字符。`);
       return token;
     }
     writeLine("未读到 Token。请重新粘贴后按回车。");
@@ -169,6 +194,7 @@ async function main() {
   const targets = forcedTarget ? [forcedTarget] : await chooseTarget();
   if (targets.length === 0) {
     writeLine("已退出。");
+    writeLine("没有权限，或暂时不让 Agent 使用某侧服务时，打开侧边栏 Customize，关闭对应的 dgate 或 dgate-wms。");
     return;
   }
 

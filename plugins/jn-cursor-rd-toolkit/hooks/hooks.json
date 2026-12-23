@@ -1,11 +1,6 @@
 {
   "version": 1,
   "hooks": {
-    "sessionStart": [
-      {
-        "command": "node \"${CURSOR_PLUGIN_ROOT}/scripts/dgate/session-start.js\""
-      }
-    ],
     "beforeMCPExecution": [
       {
         "command": "node \"${CURSOR_PLUGIN_ROOT}/scripts/dgate/before-mcp.js\"",

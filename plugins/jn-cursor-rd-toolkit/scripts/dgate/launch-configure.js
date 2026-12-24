@@ -1,14 +1,41 @@
 "use strict";
 
+const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
-const { isConfigured, normalizeTarget } = require("./auth-store");
+const { isConfigured, normalizeTarget, getAuthDir } = require("./auth-store");
+
+const LAUNCH_COOLDOWN_MS = 15000;
+
+function launchStampFile(target) {
+  return path.join(getAuthDir(), `configure-${target}.launch`);
+}
+
+function recentlyLaunched(target) {
+  try {
+    return Date.now() - fs.statSync(launchStampFile(target)).mtimeMs < LAUNCH_COOLDOWN_MS;
+  } catch (_err) {
+    return false;
+  }
+}
+
+function markLaunched(target) {
+  try {
+    fs.mkdirSync(getAuthDir(), { recursive: true });
+    fs.writeFileSync(launchStampFile(target), `${Date.now()}\n`, { encoding: "utf8" });
+  } catch (_err) {
+    // The configure window can still open if the stamp cannot be written.
+  }
+}
 
 function shouldSkipLaunch(target) {
   if (process.env.DGATE_CONFIGURE_NO_LAUNCH === "1") {
     return true;
   }
   if (isConfigured(target)) {
+    return true;
+  }
+  if (recentlyLaunched(target)) {
     return true;
   }
   return false;
@@ -50,6 +77,7 @@ function launchConfigure(options) {
   if (shouldSkipLaunch(target)) {
     return false;
   }
+  markLaunched(target);
   launchWindow(target);
   return true;
 }

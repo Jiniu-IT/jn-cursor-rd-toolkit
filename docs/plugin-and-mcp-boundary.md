@@ -26,5 +26,5 @@
   - WMS MCP 为 `dgate-wms`，Endpoint 为 `https://dgate-mcp-cn-hangzhou.aliyuncs.com/mcp/dgate`。本机代理读取 Token 文件，没有文件时再读用户环境变量 `DGATE_WMS_MCP_AUTH`。
   - 插件不保存任何人的 Token。两套 Token 分开保存，不能交叉使用。
   - `dgate` 与 `dgate-wms` 都是可选的。成员不用某侧服务时，在 **Customize** 关闭对应 MCP。
-  - 成员在本机配置窗口粘贴自己的 AccessToken。粘贴后窗口显示 `*`，不显示 Token 原文。未配置 Token 时，MCP 仍会加载。hooks 只拦截本域 MCP：Agent 调用尚未配置 Token 的 MCP 时拒绝、返回开通引导并弹出配置窗口；`SELECT` 放行；DDL 拒绝并提示走 DMS 结构设计工单。非生产 DML 由网关直接执行，生产 DML 交给网关安全策略审批。
+  - 成员在本机配置窗口粘贴自己的 AccessToken。粘贴后窗口显示 `*`，不显示 Token 原文。未配置 Token 时，MCP 仍会加载。本机代理和 hooks 拦截本域 MCP：Agent 调用尚未配置 Token 的 MCP 时拒绝、返回开通引导并弹出配置窗口；`SELECT` 放行；DDL 拒绝并提示走 DMS 结构设计工单。非生产 DML 由网关直接执行，生产 DML 交给网关安全策略审批。
   - 库表结构变更走 DMS 结构设计工单。`jiniu-ops` 不承接库表变更。

@@ -1,6 +1,8 @@
 "use strict";
 
-const { normalizeTarget, readTokenFromFile } = require("./auth-store");
+const { normalizeTarget, readTokenFromFile, isConfigured } = require("./auth-store");
+const { launchConfigure } = require("./launch-configure");
+const { getSetupPrompt } = require("./setup-prompt");
 
 const ENDPOINTS = {
   main: "https://dgate-mcp-cn-heyuan.aliyuncs.com/mcp/dgate",
@@ -67,7 +69,26 @@ async function postRemote(target, message, sessionId) {
   return { sessionId: nextSession, payload: JSON.parse(text) };
 }
 
+function denyUnconfiguredCall(target, message) {
+  launchConfigure({ target });
+  if (message.id === undefined || message.id === null) {
+    return;
+  }
+  writeMessage({
+    jsonrpc: "2.0",
+    id: message.id,
+    result: {
+      content: [{ type: "text", text: getSetupPrompt(target) }],
+      isError: true,
+    },
+  });
+}
+
 async function handleMessage(target, message, state) {
+  if (message.method === "tools/call" && !isConfigured(target)) {
+    denyUnconfiguredCall(target, message);
+    return;
+  }
   try {
     const result = await postRemote(target, message, state.sessionId);
     state.sessionId = result.sessionId;

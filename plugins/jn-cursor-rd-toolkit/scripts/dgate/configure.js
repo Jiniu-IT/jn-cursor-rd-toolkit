@@ -181,7 +181,7 @@ async function configureTarget(target, fromPopup) {
   writeLine("");
   const token = await promptToken();
   saveToken(token, target);
-  writeLine(`${spec.title} 已配置。请重载 Grok Build。`);
+  writeLine(`${spec.title} 已配置。可以继续调用对应 MCP。`);
 }
 
 async function main() {

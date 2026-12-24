@@ -50,7 +50,7 @@ Git 如果装在非默认目录，例如 `D:\tools\Git`，并且只是加入了 
 
 插件仍未装上时，Git 修复办法是：在当前用户目录下建立目录联接，让第 4 个固定路径指向已经安装好的 Git。这一步不需要管理员权限，也不会移动原来的 Git。
 
-插件装上之后，MCP 由插件下发，经本机代理连接数据网关。每人使用自己的 Agent 和 AccessToken。插件不保存任何人的 Token。本机配置脚本和代理都需要 Node.js。`dgate` 与 `dgate-wms` 都是可选的。没有权限，或暂时不让 Agent 使用某侧服务时，打开侧边栏 **Customize**，关闭对应 MCP。关闭后，对话里不再出现该 MCP 的工具。以后要重新使用时，先在 **Customize** 打开该 MCP，再配置 Token。未配置 Token 时，MCP 仍会加载；调用该 MCP 后会弹出配置窗口。
+插件装上之后，MCP 由插件下发，经本机代理连接数据网关。每人使用自己的 Agent 和 AccessToken。插件不保存任何人的 Token。本机配置脚本和代理都需要 Node.js。`dgate` 与 `dgate-wms` 都是可选的。没有权限，或暂时不让 Agent 使用某侧服务时，打开侧边栏 **Customize**，关闭对应 MCP。关闭后，对话里不再出现该 MCP 的工具。以后要重新使用时，先在 **Customize** 打开该 MCP，再配置 Token。未配置 Token 时，MCP 仍会加载；调用该 MCP 时，本机代理会拒绝这次调用并弹出配置窗口。
 
 ## 适用条件
 
@@ -247,11 +247,11 @@ node ./scripts/dgate/configure.js
 
 1. 联系管理员完成身份配置。主业务和 WMS 分开配置。
 2. 管理员把对应 AccessToken 交给你之后，粘贴到本窗口。Token 只留在本机，不要发到聊天。粘贴后屏幕只显示 `*`，不显示 Token 原文。Windows 窗口可用右键粘贴。主业务域 Token 不能用于 WMS。没有权限，或暂时不让 Agent 使用该服务时，打开侧边栏 **Customize**，关闭对应的 `dgate` 或 `dgate-wms`。
-3. 看到“已配置”后，完全退出 Grok Build 再打开。
+3. 看到“已配置”后，让 Agent 调用对应 MCP 核对身份。
 
 ### 9. 核对身份
 
-重载后，让 Agent 对已配置的 MCP 依次调用 `acl_whoami`、`acl_my_permissions`。主业务走 `dgate`，WMS 走 `dgate-wms`。返回的身份必须是当前成员自己。
+配置完成后，让 Agent 对已配置的 MCP 依次调用 `acl_whoami`、`acl_my_permissions`。主业务走 `dgate`，WMS 走 `dgate-wms`。返回的身份必须是当前成员自己。
 
 ## 验证
 
@@ -328,7 +328,7 @@ Grok Build 在 Windows 上下载插件时，会先找这些固定位置里的 `G
 
 本仓库是公开仓库。找不到 Git 时，Grok Build 会改从 GitHub 下载该提交的压缩包。先完全退出再打开，检查插件是否已经装上。插件仍未装上时，再做 Windows Git 路径修复。
 
-插件装上之后，MCP 由插件下发，经本机代理连接数据网关。每人使用自己的 Agent 和 AccessToken。Token 只保存在本机，不进仓库，不进聊天。`dgate` 与 `dgate-wms` 都是可选的。同事没有权限，或暂时不让 Agent 使用某侧服务时，请同事打开侧边栏 **Customize**，关闭对应 MCP。未配置 Token 时，MCP 仍会加载；调用该 MCP 后会弹出配置窗口。
+插件装上之后，MCP 由插件下发，经本机代理连接数据网关。每人使用自己的 Agent 和 AccessToken。Token 只保存在本机，不进仓库，不进聊天。`dgate` 与 `dgate-wms` 都是可选的。同事没有权限，或暂时不让 Agent 使用某侧服务时，请同事打开侧边栏 **Customize**，关闭对应 MCP。未配置 Token 时，MCP 仍会加载；调用该 MCP 时，本机代理会拒绝这次调用并弹出配置窗口。
 
 ## 执行步骤
 
@@ -481,8 +481,7 @@ node ./scripts/dgate/configure.js
    - 联系管理员完成身份配置。主业务和 WMS 分开配置。
    - 管理员把对应 AccessToken 交给同事之后，在本机配置窗口选择对应业务，粘贴 Token 并回车。粘贴后窗口只显示 `*`，不显示 Token 原文。不要把 Token 发给 Agent，也不要贴到聊天。主业务域 Token 不能用于 `dgate-wms`。
    - 同事没有权限，或暂时不让 Agent 使用某侧服务时，打开侧边栏 **Customize**，关闭对应的 `dgate` 或 `dgate-wms`。
-   - 看到“已配置”后，完全退出 Grok Build 再打开。
-   - 再次执行 `/jn-plugin-setup`，或让 Agent 对对应 MCP 调用 `acl_whoami`、`acl_my_permissions`，确认身份是自己。
+   - 看到“已配置”后，再次执行 `/jn-plugin-setup`，或让 Agent 对对应 MCP 调用 `acl_whoami`、`acl_my_permissions`，确认身份是自己。
 
 23. 如果同事说管理员还没完成身份配置：停止 MCP 配置。告诉同事联系账号管理员。管理员需要做的事：
    - 主业务在河源地域把成员加入网关；WMS 在杭州地域把成员加入网关。

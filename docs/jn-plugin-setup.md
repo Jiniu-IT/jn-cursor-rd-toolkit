@@ -50,7 +50,7 @@ Git 如果装在非默认目录，例如 `D:\tools\Git`，并且只是加入了 
 
 插件仍未装上时，Git 修复办法是：在当前用户目录下建立目录联接，让第 4 个固定路径指向已经安装好的 Git。这一步不需要管理员权限，也不会移动原来的 Git。
 
-插件装上之后，MCP 地址由插件下发。每人使用自己的 Agent 和 AccessToken。插件不保存任何人的 Token。本机配置脚本需要 Node.js。
+插件装上之后，MCP 由插件下发，经本机代理连接数据网关。每人使用自己的 Agent 和 AccessToken。插件不保存任何人的 Token。本机配置脚本和代理都需要 Node.js。`dgate` 与 `dgate-wms` 都是可选的。没有权限，或暂时不让 Agent 使用某侧服务时，打开侧边栏 **Customize**，关闭对应 MCP。关闭后，对话里不再出现该 MCP 的工具。以后要重新使用时，先在 **Customize** 打开该 MCP，再配置 Token。未配置 Token 时，MCP 仍会加载；调用该 MCP 时，本机代理会拒绝这次调用并弹出配置窗口。
 
 ## 适用条件
 
@@ -154,7 +154,7 @@ New-Item -ItemType Junction -Path $link -Target $gitRoot
 
 1. 打开侧边栏 **Customize**。
 2. 确认能看到插件 `jn-cursor-rd-toolkit`。
-3. 确认能看到该插件的 skills、hooks，以及 MCP `dgate` 与 `dgate-wms`。
+3. 确认能看到该插件的 skills、hooks，以及 MCP `dgate` 与 `dgate-wms`。不用某侧服务时，可在这里关闭对应 MCP。
 
 看不到时，先处理插件加载，再继续。
 
@@ -208,7 +208,7 @@ if [ -n "$(launchctl getenv DGATE_WMS_MCP_AUTH)" ]; then echo "wmsUserEnv=True";
 
 ### 8. 打开本机配置窗口
 
-在插件安装目录执行。优先用已经装上的插件目录，不要用业务仓库里的源码目录。
+新开会话时不会自动弹出配置窗口。需要配置时，让 Agent 调用尚未配置 Token 的 MCP，或在插件安装目录手动打开。优先用已经装上的插件目录，不要用业务仓库里的源码目录。
 
 常见位置：
 
@@ -246,12 +246,12 @@ node ./scripts/dgate/configure.js
 按窗口步骤操作：
 
 1. 联系管理员完成身份配置。主业务和 WMS 分开配置。
-2. 管理员把对应 AccessToken 交给你之后，粘贴到本窗口。Token 只留在本机，不要发到聊天。输入时屏幕不显示字符，这是正常的。主业务域 Token 不能用于 WMS。
-3. 看到“已配置”后，完全退出 Grok Build 再打开。
+2. 管理员把对应 AccessToken 交给你之后，粘贴到本窗口。Token 只留在本机，不要发到聊天。粘贴后屏幕只显示 `*`，不显示 Token 原文。Windows 窗口可用右键粘贴。主业务域 Token 不能用于 WMS。没有权限，或暂时不让 Agent 使用该服务时，打开侧边栏 **Customize**，关闭对应的 `dgate` 或 `dgate-wms`。
+3. 看到“已配置”后，让 Agent 调用对应 MCP 核对身份。
 
 ### 9. 核对身份
 
-重载后，让 Agent 对已配置的 MCP 依次调用 `acl_whoami`、`acl_my_permissions`。主业务走 `dgate`，WMS 走 `dgate-wms`。返回的身份必须是当前成员自己。
+配置完成后，让 Agent 对已配置的 MCP 依次调用 `acl_whoami`、`acl_my_permissions`。主业务走 `dgate`，WMS 走 `dgate-wms`。返回的身份必须是当前成员自己。
 
 ## 验证
 
@@ -267,7 +267,7 @@ Get-Item -LiteralPath "$env:LOCALAPPDATA\Programs\Git" | Format-List FullName, L
 插件和 MCP 完成后：
 
 - **Customize** 能打开 `jn-cursor-rd-toolkit`。
-- 主业务 Token 文件存在，用户环境变量 `DGATE_MCP_AUTH` 已设置。需要访问 WMS 时，WMS Token 文件存在，用户环境变量 `DGATE_WMS_MCP_AUTH` 已设置。检查时不要打印 Token。
+- 需要使用的那一侧：Token 文件存在，对应用户环境变量已设置。不使用的那一侧可以未配置，并在 **Customize** 关闭对应 MCP。检查时不要打印 Token。
 - 对应 MCP 的 `acl_whoami` 返回当前成员身份。
 
 ## 回退
@@ -328,7 +328,7 @@ Grok Build 在 Windows 上下载插件时，会先找这些固定位置里的 `G
 
 本仓库是公开仓库。找不到 Git 时，Grok Build 会改从 GitHub 下载该提交的压缩包。先完全退出再打开，检查插件是否已经装上。插件仍未装上时，再做 Windows Git 路径修复。
 
-插件装上之后，MCP 地址由插件下发。每人使用自己的 Agent 和 AccessToken。Token 只保存在本机，不进仓库，不进聊天。
+插件装上之后，MCP 由插件下发，经本机代理连接数据网关。每人使用自己的 Agent 和 AccessToken。Token 只保存在本机，不进仓库，不进聊天。`dgate` 与 `dgate-wms` 都是可选的。同事没有权限，或暂时不让 Agent 使用某侧服务时，请同事打开侧边栏 **Customize**，关闭对应 MCP。未配置 Token 时，MCP 仍会加载；调用该 MCP 时，本机代理会拒绝这次调用并弹出配置窗口。
 
 ## 执行步骤
 
@@ -407,7 +407,7 @@ if (Test-Path -LiteralPath $cacheRoot) {
 $candidates
 ```
 
-14. 同时检查当前会话是否已加载 MCP `dgate` 与 `dgate-wms`。工具命名空间一般是 `plugin-jn-cursor-rd-toolkit-dgate` 和 `plugin-jn-cursor-rd-toolkit-dgate-wms`。
+14. 同时检查当前会话是否已加载 MCP `dgate` 与 `dgate-wms`。工具命名空间一般是 `plugin-jn-cursor-rd-toolkit-dgate` 和 `plugin-jn-cursor-rd-toolkit-dgate-wms`。同事已在 **Customize** 关闭某侧 MCP 时，该侧工具可以不出现。
 
 15. 如果找不到 `configure.js`，并且 MCP 也未加载：停止。告诉同事打开 **Customize**，确认团队市场里的 `jn-cursor-rd-toolkit` 已安装。Windows 上如果仍提示找不到 git，回到 B。装上后完全退出再打开，然后再次执行 `/jn-plugin-setup`。
 
@@ -445,7 +445,7 @@ if [ -s "$wmsAuth" ]; then echo "wmsAuthFile=True"; else echo "wmsAuthFile=False
 if [ -n "$(launchctl getenv DGATE_WMS_MCP_AUTH)" ]; then echo "wmsUserEnv=True"; else echo "wmsUserEnv=False"; fi
 ```
 
-19. 如果主业务 Token 文件和用户环境变量都已就绪，并且 MCP 已加载：对 `dgate` 调用 `acl_whoami`、`acl_my_permissions`。身份是当前成员自己时，主业务初始化完成。同事需要访问 WMS 时，再对 `dgate-wms` 做同样核对。不要为了初始化对生产库执行 DML，也不要执行 DDL。
+19. 如果主业务 Token 文件和用户环境变量都已就绪，并且 MCP 已加载：对 `dgate` 调用 `acl_whoami`、`acl_my_permissions`。身份是当前成员自己时，主业务初始化完成。同事需要访问 WMS 时，再对 `dgate-wms` 做同样核对。同事不使用某侧服务时，该侧 Token 未配置可以写明，并确认是否已在 **Customize** 关闭对应 MCP。不要为了初始化对生产库执行 DML，也不要执行 DDL。
 
 20. 如果对应 Token 缺失、用户环境变量缺失、或 `acl_whoami` 失败：在第 16 步选定的插件目录启动本机配置窗口。
 
@@ -479,9 +479,9 @@ node ./scripts/dgate/configure.js
 
 22. 指导同事按窗口步骤操作，不要改写这些约束：
    - 联系管理员完成身份配置。主业务和 WMS 分开配置。
-   - 管理员把对应 AccessToken 交给同事之后，在本机配置窗口选择对应业务，粘贴 Token 并回车。不要把 Token 发给 Agent，也不要贴到聊天。主业务域 Token 不能用于 `dgate-wms`。
-   - 看到“已配置”后，完全退出 Grok Build 再打开。
-   - 再次执行 `/jn-plugin-setup`，或让 Agent 对对应 MCP 调用 `acl_whoami`、`acl_my_permissions`，确认身份是自己。
+   - 管理员把对应 AccessToken 交给同事之后，在本机配置窗口选择对应业务，粘贴 Token 并回车。粘贴后窗口只显示 `*`，不显示 Token 原文。不要把 Token 发给 Agent，也不要贴到聊天。主业务域 Token 不能用于 `dgate-wms`。
+   - 同事没有权限，或暂时不让 Agent 使用某侧服务时，打开侧边栏 **Customize**，关闭对应的 `dgate` 或 `dgate-wms`。
+   - 看到“已配置”后，再次执行 `/jn-plugin-setup`，或让 Agent 对对应 MCP 调用 `acl_whoami`、`acl_my_permissions`，确认身份是自己。
 
 23. 如果同事说管理员还没完成身份配置：停止 MCP 配置。告诉同事联系账号管理员。管理员需要做的事：
    - 主业务在河源地域把成员加入网关；WMS 在杭州地域把成员加入网关。
@@ -500,7 +500,7 @@ node ./scripts/dgate/configure.js
 - 插件目录是否找到，用的是 `cache` 还是 `local`。
 - MCP 是否已加载。
 - Node.js 是否可用。
-- 主业务与 WMS 的 Token 文件和用户环境变量是否已就绪。只写已就绪或未就绪，不要写 Token 内容。同事不访问 WMS 时，WMS 未配置可以写明。
+- 主业务与 WMS 的 Token 文件和用户环境变量是否已就绪。只写已就绪或未就绪，不要写 Token 内容。同事不访问某侧服务时，对应 Token 未配置可以写明，并写明是否已在 **Customize** 关闭对应 MCP。
 - 是否已对对应 MCP 调用 `acl_whoami`，返回的是否为当前成员身份。
 - 本轮是否要求完全退出 Grok Build 再打开。只关窗口不够。
 - 如需撤销 Git 联接，只删除联接本身，不会删除原来的 Git 安装目录：

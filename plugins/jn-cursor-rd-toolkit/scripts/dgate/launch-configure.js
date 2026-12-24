@@ -1,17 +1,41 @@
 "use strict";
 
+const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
-const { isConfigured, normalizeTarget, readLaunchSession, writeLaunchSession } = require("./auth-store");
+const { isConfigured, normalizeTarget, getAuthDir } = require("./auth-store");
 
-function shouldSkipLaunch(sessionId, force, target) {
+const LAUNCH_COOLDOWN_MS = 15000;
+
+function launchStampFile(target) {
+  return path.join(getAuthDir(), `configure-${target}.launch`);
+}
+
+function recentlyLaunched(target) {
+  try {
+    return Date.now() - fs.statSync(launchStampFile(target)).mtimeMs < LAUNCH_COOLDOWN_MS;
+  } catch (_err) {
+    return false;
+  }
+}
+
+function markLaunched(target) {
+  try {
+    fs.mkdirSync(getAuthDir(), { recursive: true });
+    fs.writeFileSync(launchStampFile(target), `${Date.now()}\n`, { encoding: "utf8" });
+  } catch (_err) {
+    // The configure window can still open if the stamp cannot be written.
+  }
+}
+
+function shouldSkipLaunch(target) {
   if (process.env.DGATE_CONFIGURE_NO_LAUNCH === "1") {
     return true;
   }
   if (isConfigured(target)) {
     return true;
   }
-  if (!force && sessionId && readLaunchSession() === `${sessionId}:${target}`) {
+  if (recentlyLaunched(target)) {
     return true;
   }
   return false;
@@ -49,16 +73,12 @@ function launchWindow(target) {
 }
 
 function launchConfigure(options) {
-  const sessionId = options && options.sessionId ? String(options.sessionId) : "";
-  const force = Boolean(options && options.force);
   const target = normalizeTarget(options && options.target).id;
-  if (shouldSkipLaunch(sessionId, force, target)) {
+  if (shouldSkipLaunch(target)) {
     return false;
   }
+  markLaunched(target);
   launchWindow(target);
-  if (sessionId) {
-    writeLaunchSession(`${sessionId}:${target}`);
-  }
   return true;
 }
 
@@ -67,10 +87,7 @@ module.exports = {
 };
 
 if (require.main === module) {
-  const sessionArg = process.argv.find((arg) => arg.startsWith("--session-id="));
   const targetArg = process.argv.find((arg) => arg.startsWith("--target="));
-  const sessionId = sessionArg ? sessionArg.slice("--session-id=".length) : "";
   const target = targetArg ? targetArg.slice("--target=".length) : "main";
-  const force = process.argv.includes("--force");
-  launchConfigure({ sessionId, force, target });
+  launchConfigure({ target });
 }

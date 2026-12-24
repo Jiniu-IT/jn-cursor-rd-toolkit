@@ -38,10 +38,6 @@ function getAuthFile(target) {
   return path.join(getAuthDir(), normalizeTarget(target).fileName);
 }
 
-function getLaunchStampFile() {
-  return path.join(getAuthDir(), "launch-session");
-}
-
 function ensureAuthDir() {
   const dir = getAuthDir();
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -169,27 +165,13 @@ function saveToken(token, target) {
   throw new Error("unsupported platform");
 }
 
-function readLaunchSession() {
-  const file = getLaunchStampFile();
-  if (!fs.existsSync(file)) {
-    return "";
-  }
-  return fs.readFileSync(file, "utf8").trim();
-}
-
-function writeLaunchSession(sessionId) {
-  ensureAuthDir();
-  fs.writeFileSync(getLaunchStampFile(), `${sessionId}\n`, { encoding: "utf8", mode: 0o600 });
-}
-
 module.exports = {
   ENV_NAME,
   TARGETS,
   normalizeTarget,
   getAuthDir,
   getAuthFile,
+  readTokenFromFile,
   isConfigured,
   saveToken,
-  readLaunchSession,
-  writeLaunchSession,
 };
